@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>💖 Ruleta del Amor</title>
+<style>
+html,body{
+  margin:0;padding:0;
+  width:100%;height:100%;
+  overflow:hidden;
+  background: #0a0a1a;
+  font-family:'Poppins',sans-serif;
+}
+#escenas{
+  position:relative;
+  width:100%;height:100%;
+  display:flex;justify-content:center;align-items:center;
+}
+iframe{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  border:none;
+  transition:opacity 1.6s ease;
+  opacity:0;
+  pointer-events:none;
+}
+#ruletaFrame{opacity:1;pointer-events:all;z-index:2;}
+#floresFrame{z-index:1;}
+.show{opacity:1!important;pointer-events:all!important;}
+.hide{opacity:0!important;pointer-events:none!important;}
+</style>
+</head>
+<body>
+<div id="escenas">
+  <iframe id="ruletaFrame"></iframe>
+  <iframe id="floresFrame"></iframe>
+</div>
+
+<!-- PLANTILLA RULETA -->
+<template id="ruletaHTML">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>💞 ¿Quieres ser mi novia?</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --size: 430px; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(145deg, #0c0b1a 0%, #1a1535 50%, #0e0b22 100%);
+  font-family: 'Poppins', sans-serif;
+  text-align: center;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(2px 2px at 15% 30%, #fff, rgba(0,0,0,0)),
+                    radial-gradient(1.5px 1.5px at 75% 60%, #ffe6f0, rgba(0,0,0,0));
+  background-size: 250px 250px, 180px 180px;
+  background-repeat: repeat;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff0f5;
+  text-shadow: 0 0 12px #ff69b4, 0 0 25px #ffb6c1;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  z-index: 2;
+  position: relative;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #ffecf0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  padding: 8px 22px;
+  border-radius: 60px;
+  margin: 8px auto 15px auto;
+  display: inline-block;
+  text-shadow: 0 0 8px #ff66aa;
+  font-weight: 500;
+  z-index: 2;
+  position: relative;
+  max-width: 85%;
+  border: 1px solid rgba(255,180,200,0.4);
+  animation: fadeInSub 1.6s ease forwards;
+}
+
+@keyframes fadeInSub {
+  0% { opacity: 0; transform: translateY(20px); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.stage {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin: 5px 0 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  animation: stagePop 1.2s ease;
+}
+
+@keyframes stagePop {
+  0% { opacity: 0; transform: scale(0.7) rotate(-10deg); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1) rotate(0); filter: blur(0); }
+}
+
+.wheel-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 0.9s ease, filter 0.9s ease;
+}
+
+.wheel-container.spinZoom {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 35px #ff99cc);
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 0 30px rgba(255,105,180,0.5);
+}
+
+.center-heart {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 82px; height: 82px;
+  background: #fff0f5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px #ff99cc;
+  z-index: 5;
+  animation: heartbeat 1.4s infinite alternate;
+}
+.center-heart span { font-size: 40px; }
+
+@keyframes heartbeat {
+  0% { transform: translate(-50%, -50%) scale(0.92);}
+  100% { transform: translate(-50%, -50%) scale(1.06);}
+}
+
+#pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 40px;
+  background: linear-gradient(135deg, #ff99cc, #ff3388);
+  clip-path: polygon(50% 100%, 0 40%, 50% 0, 100% 40%);
+  box-shadow: 0 0 10px #ff66aa;
+  z-index: 10;
+}
+
+button {
+  margin: 5px 0 25px;
+  padding: 12px 34px;
+  border: none;
+  border-radius: 60px;
+  background: #1a1a2e;
+  color: #fff0f5;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  z-index: 2;
+  position: relative;
+  border: 1px solid rgba(255,160,210,0.6);
+}
+button:hover { transform: scale(1.03); background: #2a1e42; box-shadow: 0 0 18px #ff80bf; }
+button:disabled { opacity: 0.6; cursor: default; }
+
+button.giftPulse {
+  animation: giftPulse 1.5s infinite ease-in-out !important;
+  background: linear-gradient(135deg, #ff6fae, #ffb4d2);
+  color: white;
+  text-shadow: 0 0 4px #a1004b;
+}
+
+@keyframes giftPulse {
+  0% { transform: scale(1); box-shadow: 0 0 8px #ff99cc; }
+  50% { transform: scale(1.08); box-shadow: 0 0 28px #ff66aa; background: #ff80bf; }
+  100% { transform: scale(1); box-shadow: 0 0 8px #ff99cc; }
+}
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  color: #ff7abf;
+  font-size: 24px;
+  opacity: 0.8;
+  animation: floatUp 5s linear infinite;
+  pointer-events: none;
+  z-index: 999;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 0.9; }
+  100% { transform: translateY(-110vh) scale(0.6); opacity: 0; }
+}
+
+.subtitle.showing {
+  animation: textGlow 0.7s ease forwards;
+}
+@keyframes textGlow {
+  0% { opacity: 0; transform: translateY(12px); filter: blur(4px);}
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@media (max-width: 550px) {
+  :root { --size: 330px; }
+  h1 { font-size: 1.5rem; }
+  .subtitle { font-size: 0.85rem; padding: 5px 14px; }
+  .center-heart { width: 65px; height: 65px; }
+  .center-heart span { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<h1>✨ ¿Quieres ser mi novia? ✨</h1>
+<div class="subtitle" id="phaseText">🌸 Gira la ruleta y deja que el destino decida... 🌸</div>
+
+<div class="stage">
+  <div class="wheel-container" id="wheelContainer">
+    <canvas id="wheel" width="460" height="460"></canvas>
+    <div id="pointer"></div>
+    <div class="center-heart"><span>💖</span></div>
+  </div>
+</div>
+
+<button id="spinBtn">💘 Girar el destino 💘</button>
+
+<script>
+(function() {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const btn = document.getElementById('spinBtn');
+  const phaseText = document.getElementById('phaseText');
+
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2;
+  const R=188, R_TEXT=R*0.71;
+  const options = ["No 💔","No 💔","No 💔","Sí 💖","No 💔","No 💔","No 💔","No 💔"];
+  const N = options.length, TWO_PI = Math.PI*2, seg = TWO_PI/N;
+  const colors = ["#ff8787","#fab1a0","#74b9ff","#ffeaa7","#a29bfe","#55efc4","#fd79a8","#81ecec"];
+  let rotation = -Math.PI / 18;
+  let spinning = false;
+  let roundCount = 0;
+
+  function norm(a) { a %= TWO_PI; return a<0 ? a+TWO_PI : a; }
+  function easeOut(t) { return 1 - Math.pow(1-t, 3); }
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = Math.random() > 0.5 ? '💖' : '💗';
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.fontSize = 16 + Math.random() * 28 + 'px';
+    heart.style.animationDuration = 4 + Math.random() * 3 + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+  }
+
+  function softText(text) {
+    phaseText.classList.remove('showing');
+    phaseText.style.opacity = '0';
+    setTimeout(() => {
+      phaseText.textContent = text;
+      phaseText.classList.add('showing');
+      phaseText.style.opacity = '1';
+    }, 60);
+  }
+
+  function draw(rot=0, highlightIdx=null) {
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<N;i++) {
+      const a0 = i*seg+rot, a1 = a0+seg;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R,a0,a1);
+      ctx.closePath();
+      ctx.fillStyle = colors[i%colors.length];
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fff7f0';
+      ctx.stroke();
+      
+      const mid = (a0+a1)/2;
+      ctx.save();
+      ctx.translate(cx+Math.cos(mid)*R_TEXT, cy+Math.sin(mid)*R_TEXT);
+      ctx.rotate(mid+Math.PI/2);
+      ctx.font = "bold 17px 'Poppins'";
+      ctx.fillStyle = "#1f1a2e";
+      ctx.shadowBlur = 0;
+      ctx.fillText(options[i], 0, 0);
+      ctx.restore();
+    }
+    if(highlightIdx !== null) {
+      const a0 = highlightIdx*seg+rot, a1 = a0+seg;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R-6,a0,a1);
+      ctx.closePath();
+      ctx.strokeStyle = "#ff99dd";
+      ctx.lineWidth = 10;
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = "#ff69b4";
+      ctx.stroke();
+      ctx.restore();
+    }
+    for(let i=0;i<N;i++) {
+      const ang = (i+1)*seg+rot;
+      const px = cx+Math.cos(ang)*(R+6), py = cy+Math.sin(ang)*(R+6);
+      ctx.beginPath();
+      ctx.arc(px,py,5,0,TWO_PI);
+      ctx.fillStyle = "#ffffffcc";
+      ctx.fill();
+    }
+  }
+  draw(rotation);
+
+  btn.addEventListener('click', () => {
+    if(spinning) return;
+    spinning = true;
+    btn.disabled = true;
+    softText("✨ El destino está girando... ✨");
+    const wheelContainer = document.getElementById('wheelContainer');
+    wheelContainer.classList.add('spinZoom');
+    
+    const winIndex = options.findIndex(s => s.includes("Sí")||s.includes("sí"));
+    const winCenter = winIndex*seg + seg/2;
+    let delta = -Math.PI/2 - (winCenter + rotation);
+    delta = norm(delta);
+    const extraTurns = Math.floor(5 + Math.random()*6);
+    const target = rotation + extraTurns*TWO_PI + delta;
+    const startTime = performance.now();
+    const duration = 5400;
+    const startRot = rotation;
+    
+    function animate(now) {
+      const elapsed = now - startTime;
+      let p = Math.min(1, elapsed/duration);
+      const ease = easeOut(p);
+      rotation = startRot + (target-startRot)*ease;
+      draw(rotation);
+      if(p < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        rotation = target;
+        draw(rotation, winIndex);
+        spinning = false;
+        wheelContainer.classList.remove('spinZoom');
+        roundCount++;
+        
+        if(roundCount === 1) {
+          softText("💞 El destino casi lo tiene claro... ¡Gira otra vez para confirmar! 💞");
+          btn.textContent = "💘 Girar otra vez 💘";
+        } else {
+          softText("¡SÍ! El destino nos quiere juntos 💍✨");
+          btn.textContent = "💝 Abrir regalo sorpresa 💝";
+          btn.classList.add("giftPulse");
+          for(let i=0;i<20;i++) setTimeout(createHeart, i*250);
+        }
+        btn.disabled = false;
+      }
+    }
+    requestAnimationFrame(animate);
+  });
+})();
+</script>
+</body>
+</html>
+</template>
+
+<!-- PLANTILLA FLORES - Sin música -->
+<template id="floresHTML">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🌹 Flores para ti - Amor eterno</title>
+<style>
+*{ margin:0; padding:0; box-sizing: border-box; }
+body{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 20%, #0e1a2a 0%, #030617 100%);
+  font-family: 'Poppins', sans-serif;
+}
+
+.moon {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 130px;
+  background: radial-gradient(circle at 30% 30%, #fff7e0, #ffdfb0);
+  border-radius: 50%;
+  box-shadow: 0 0 70px 20px rgba(255,220,160,0.4);
+  animation: moonGlow 5s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes moonGlow {
+  0%,100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-8px); box-shadow: 0 0 90px 30px rgba(255,220,160,0.6); }
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: starSparkle 2.5s alternate infinite;
+}
+@keyframes starSparkle {
+  0% { opacity: 0.2; transform: scale(1);}
+  100% { opacity: 1; transform: scale(1.3);}
+}
+
+.message {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(12px);
+  border-radius: 50px;
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 4.8vmin;
+  font-weight: 600;
+  color: #fff0f8;
+  text-shadow: 0 0 15px #ff66aa, 0 0 25px #ff3388;
+  z-index: 30;
+  border: 1px solid rgba(255,200,220,0.6);
+  line-height: 1.4;
+  opacity: 0;
+  animation: msgFadeIn 1.5s ease-out 0.3s forwards;
+}
+@keyframes msgFadeIn {
+  0% { opacity: 0; transform: translate(-50%, -40%); filter: blur(10px);}
+  100% { opacity: 1; transform: translate(-50%, -50%); filter: blur(0);}
+}
+
+.flower-garden {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 25px;
+  margin-top: 20vh;
+  z-index: 10;
+  padding: 0 15px;
+  flex-wrap: wrap;
+}
+
+.flower-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: flowerSway 3.5s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+.flower-item:nth-child(1) { animation-delay: 0s; }
+.flower-item:nth-child(2) { animation-delay: 0.4s; }
+.flower-item:nth-child(3) { animation-delay: 0.8s; }
+.flower-item:nth-child(4) { animation-delay: 0.2s; }
+.flower-item:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes flowerSway {
+  0%,100% { transform: rotate(1.5deg); }
+  50% { transform: rotate(-1.5deg); }
+}
+
+.flower-stalk {
+  height: 38vmin;
+  width: 2.5vmin;
+  background: linear-gradient(to top, #2e7d1e, #5cb82e, #4aa82a);
+  border-radius: 3px;
+  margin-top: -3px;
+}
+
+.flower-head {
+  position: relative;
+  width: 22vmin;
+  height: 22vmin;
+}
+.petal {
+  position: absolute;
+  bottom: 35%;
+  left: 50%;
+  width: 17vmin;
+  height: 6vmin;
+  border-radius: 45% 55% 50% 50%;
+  transform-origin: bottom center;
+  background: linear-gradient(145deg, #ffb87c, #ffcc66);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+.petal:nth-child(1) { transform: translate(-50%, -10%) rotate(0deg); }
+.petal:nth-child(2) { transform: translate(-50%, -10%) rotate(30deg); }
+.petal:nth-child(3) { transform: translate(-50%, -10%) rotate(60deg); }
+.petal:nth-child(4) { transform: translate(-50%, -10%) rotate(90deg); }
+.petal:nth-child(5) { transform: translate(-50%, -10%) rotate(120deg); }
+.petal:nth-child(6) { transform: translate(-50%, -10%) rotate(150deg); }
+.petal:nth-child(7) { transform: translate(-50%, -10%) rotate(180deg); }
+.petal:nth-child(8) { transform: translate(-50%, -10%) rotate(210deg); }
+.petal:nth-child(9) { transform: translate(-50%, -10%) rotate(240deg); }
+.petal:nth-child(10) { transform: translate(-50%, -10%) rotate(270deg); }
+.petal:nth-child(11) { transform: translate(-50%, -10%) rotate(300deg); }
+.petal:nth-child(12) { transform: translate(-50%, -10%) rotate(330deg); }
+
+.flower-core {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  width: 8vmin;
+  height: 8vmin;
+  background: radial-gradient(circle, #ffcc88, #c97e2a);
+  border-radius: 50%;
+  z-index: 2;
+  box-shadow: 0 0 6px rgba(0,0,0,0.2);
+}
+
+.ground-layer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 8vmin;
+  background: linear-gradient(180deg, #1f551a, #0b2f0a);
+  filter: blur(2px);
+  z-index: 8;
+}
+
+@media (max-width: 650px) {
+  .flower-garden { gap: 12px; margin-top: 22vh; }
+  .flower-head { width: 18vmin; height: 18vmin; }
+  .petal { width: 14vmin; height: 5vmin; }
+  .flower-stalk { height: 32vmin; }
+  .message { font-size: 4vmin; padding: 12px; top: 16%; }
+}
+</style>
+</head>
+<body>
+<div class="moon"></div>
+<div id="starField"></div>
+
+<div class="message">
+  💐 Te regalo estas flores<br>🌹 para que crezcan como nuestro amor eterno 💖
+</div>
+
+<div class="flower-garden">
+  <div class="flower-item"><div class="flower-head"><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="flower-core"></div></div><div class="flower-stalk"></div></div>
+  <div class="flower-item"><div class="flower-head"><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="flower-core"></div></div><div class="flower-stalk"></div></div>
+  <div class="flower-item"><div class="flower-head"><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="flower-core"></div></div><div class="flower-stalk"></div></div>
+  <div class="flower-item"><div class="flower-head"><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="flower-core"></div></div><div class="flower-stalk"></div></div>
+  <div class="flower-item"><div class="flower-head"><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="petal"></div><div class="flower-core"></div></div><div class="flower-stalk"></div></div>
+</div>
+<div class="ground-layer"></div>
+
+<script>
+  const starsDiv = document.getElementById('starField');
+  for(let i = 0; i < 150; i++) {
+    let star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.width = (Math.random() * 2.5 + 1) + 'px';
+    star.style.height = star.style.width;
+    star.style.animationDelay = Math.random() * 4 + 's';
+    starsDiv.appendChild(star);
+  }
+  
+  setInterval(() => {
+    let meteor = document.createElement('div');
+    meteor.style.position = 'absolute';
+    meteor.style.width = '2.5px';
+    meteor.style.height = '2.5px';
+    meteor.style.background = 'white';
+    meteor.style.borderRadius = '50%';
+    meteor.style.top = Math.random() * 50 + '%';
+    meteor.style.left = Math.random() * 90 + '%';
+    meteor.style.boxShadow = '0 0 12px #ffccff';
+    meteor.style.opacity = '0.9';
+    document.body.appendChild(meteor);
+    setTimeout(() => meteor.remove(), 700);
+  }, 4500);
+</script>
+</body>
+</html>
+</template>
+
+<script>
+const ruletaFrame = document.getElementById('ruletaFrame');
+const floresFrame = document.getElementById('floresFrame');
+
+ruletaFrame.srcdoc = document.getElementById('ruletaHTML').innerHTML;
+floresFrame.srcdoc = document.getElementById('floresHTML').innerHTML;
+
+window.addEventListener('message', (e) => {
+  if (e.data === 'abrirFlores') {
+    ruletaFrame.classList.add('hide');
+    setTimeout(() => {
+      floresFrame.classList.add('show');
+    }, 550);
+  }
+});
+
+ruletaFrame.onload = () => {
+  const iframeDoc = ruletaFrame.contentDocument;
+  const observer = new MutationObserver(() => {
+    const btn = iframeDoc.querySelector('button');
+    if (btn && !btn.hasAttribute('data-listener')) {
+      btn.setAttribute('data-listener', 'true');
+      btn.addEventListener('click', () => {
+        if (btn.textContent.includes('Abrir regalo')) {
+          window.postMessage('abrirFlores', '*');
+        }
+      });
+    }
+  });
+  observer.observe(iframeDoc.body, { childList: true, subtree: true });
+};
+</script>
+</body>
+</html>
